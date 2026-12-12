@@ -1,18 +1,12 @@
-# Enterprise IT Support Agentic RAG Copilot
+# JoltAI - An Agentic Enterprise IT Support System
 
-An end-to-end **Forward Deployed Engineer (FDE) project** that turns a notebook-style Agentic RAG workflow into a deployable internal product using **LangGraph, FastAPI, Pinecone, Groq, Tavily, HTML, CSS, and JavaScript**.
+An end-to-end agentic project that turns a notebook-style Agentic RAG workflow into a deployable internal product using **LangGraph, FastAPI, Pinecone, Groq, Tavily, HTML, CSS, and JavaScript**.
 
 ---
 
-## 1. Business Problem
-
-### Customer
-**NovaRetail**, a fictional 3,000-employee retail company.
-
 ### Problem
-The internal IT team maintains many documents: VPN instructions, password rules, MFA policy, software installation rules, laptop troubleshooting guides, and service-desk runbooks.
-
-Employees still create repetitive support tickets because:
+The internal IT team of a firm maintains several documents such as VPN instructions, password rules, software installation rules, laptop troubleshooting guides, etc.
+Due to the sheer amount of knowledge, employees may create support tickets that seem redundant. This could be because of one or more of the following:
 
 - They do not know where the correct document is.
 - Traditional keyword search returns too many results.
@@ -20,7 +14,6 @@ Employees still create repetitive support tickets because:
 - Internal documents can be incomplete or outdated.
 - Some questions require current vendor information from the public web.
 
-### Example
 An employee asks:
 
 > **“How do I connect to the company VPN from home?”**
@@ -33,62 +26,34 @@ Another employee asks:
 
 The internal KB may not contain current outage information. The system should recognize weak private evidence, use an external search, grade that evidence, and answer with an external-source warning.
 
-### Business Goal
-Build a secure IT Support Copilot that:
+### How to solve it?
 
-1. Searches trusted private knowledge first.
-2. Checks whether retrieved evidence is good enough.
-3. Uses web search only when private knowledge is insufficient.
-4. Rewrites weak queries and retries.
-5. Generates grounded answers.
-6. Shows the decision path for transparency and debugging.
-7. Lets authorized staff add new company documents.
+There are numerous methods to tackle such issues, and one possible solution is building a secure IT Support Copilot that can:
 
----
-
-## 2. Why This Is an FDE Project
-
-A Forward Deployed Engineer does more than create an LLM notebook. The FDE must turn the customer's problem into a usable product.
-
-```text
-Customer Problem
-      ↓
-Discovery & Requirements
-      ↓
-Solution Architecture
-      ↓
-Data / Knowledge Integration
-      ↓
-Agentic RAG Development
-      ↓
-API Development
-      ↓
-User Interface
-      ↓
-Security + Audit + Testing
-      ↓
-Deployment
-      ↓
-Observe + Improve
-```
-
-This repository demonstrates each layer.
+1. Search trusted private knowledge first.
+2. Check whether retrieved evidence is good enough.
+3. Use web search only when private knowledge is insufficient.
+4. Rewrite weak queries and retries.
+5. Generate grounded answers.
+6. Show the decision path for transparency and debugging.
+7. Let authorized staff add new company documents.
 
 ---
 
-## 3. Simple Architecture
+
+## Architecture Overview
 
 ```text
                    ┌─────────────────────┐
-                   │   Employee / User   │
+                   │        User         │
                    └──────────┬──────────┘
                               │
                               ▼
                    ┌─────────────────────┐
-                   │ HTML/CSS/JavaScript │
-                   │      Web UI         │
+                   │         UI          │
+                   │   (HTML/CSS + JS)   │
                    └──────────┬──────────┘
-                              │ POST /api/chat
+                              │
                               ▼
                    ┌─────────────────────┐
                    │       FastAPI       │
@@ -116,71 +81,25 @@ This repository demonstrates each layer.
                      └────────────────┘
 ```
 
----
+### How Agentic RAG is different than normal RAG
 
-## 4. Agentic RAG Workflow
-
-This follows the same core implementation pattern as the reference notebook.
+ A normal RAG's workflow can be boiled down to the following:
 
 ```text
-Question
-   ↓
-[1] Route Question
-   ├── Greeting / simple chat ─────────────→ Direct Answer
-   │
-   └── IT support question
-                ↓
-[2] Retrieve from Private Pinecone KB
-                ↓
-[3] Grade Private Evidence
-       ┌────────┴────────┐
-       │                 │
-     GOOD               WEAK
-       │                 │
-       ▼                 ▼
-Generate from KB    [4] Tavily Web Search
-                         ↓
-                  [5] Grade Web Evidence
-                    ┌────┴─────┐
-                    │          │
-                  GOOD        WEAK
-                    │          │
-                    ▼          ▼
-              Generate Web  [6] Rewrite Query
-                               ↓
-                         Retry Private KB
-                               ↓
-                        Max retry reached?
-                               ↓
-                    Insufficient Evidence
+Question → Retrieve → Generate answer
 ```
 
-### Why Agentic?
-
-Normal RAG does approximately this:
+Whereas this project makes decisions:
 
 ```text
-Question → Retrieve → Generate
+Question → Route → Retrieve → Evaluate evidence → Choose KB or Web → Rewrite if needed → Retry → Generate grounded answer
 ```
 
-This project makes decisions:
-
-```text
-Question
- → Route
- → Retrieve
- → Evaluate evidence
- → Choose KB or Web
- → Rewrite if needed
- → Retry
- → Generate grounded answer
-```
-
-The system therefore controls **what to do next** based on its current state.
+The system has control over what to do next based on its current state.
 
 ---
 
-## 5. Main Technology Stack
+## Tech Stack
 
 | Layer | Technology | Purpose |
 |---|---|---|
@@ -196,57 +115,8 @@ The system therefore controls **what to do next** based on its current state.
 
 ---
 
-## 6. Project Structure
 
-```text
-FDE_Agentic_RAG_IT_Copilot/
-│
-├── app/
-│   ├── api/
-│   │   └── routes.py              # Chat, health and ingestion APIs
-│   │
-│   ├── core/
-│   │   ├── config.py              # Environment configuration
-│   │   └── logging.py             # Logging configuration
-│   │
-│   ├── rag/
-│   │   ├── state.py               # LangGraph state + structured decisions
-│   │   ├── vectorstore.py         # Pinecone + embeddings
-│   │   └── workflow.py            # Complete Agentic RAG graph
-│   │
-│   ├── services/
-│   │   ├── audit.py               # SQLite query audit
-│   │   └── ingestion.py           # PDF/TXT/MD/DOCX loading + chunking
-│   │
-│   └── main.py                    # FastAPI application
-│
-├── data/
-│   └── sample_kb/
-│       ├── company_it_handbook.md
-│       └── service_desk_runbook.md
-│
-├── static/
-│   ├── css/style.css
-│   └── js/app.js
-│
-├── templates/
-│   └── index.html
-│
-├── tests/
-│   └── test_ingestion.py
-│
-├── uploads/
-├── .env.example
-├── Dockerfile
-├── ingest_sample_kb.py
-├── requirements.txt
-├── run.py
-└── README.md
-```
-
----
-
-## 7. Setup
+## Setup
 
 ### Step 1 — Create virtual environment
 
@@ -317,7 +187,7 @@ APP_ENV=development
 | `ADMIN_API_KEY` | Secret key for admin endpoints (document ingestion) | `your-secure-key` | ⚠️ Optional (default: `change-me`) |
 | `APP_ENV` | Application environment | `development` or `production` | ⚠️ Optional (default: `development`) |
 
-**⚠️ Important Security Notes:**
+** Important Security Notes:**
 
 - Never commit `.env` to version control. Add it to `.gitignore`.
 - Change `ADMIN_API_KEY` to a secure random value in production.
@@ -364,7 +234,7 @@ http://127.0.0.1:8000/docs
 
 ---
 
-## 8. Classroom Demo Scenarios
+## Demo Scenarios
 
 ### Demo A — Private KB Success
 
@@ -466,7 +336,7 @@ Teaching point:
 
 ---
 
-## 9. Document Upload Demo
+## Document Upload Demo
 
 The sidebar contains **Add Company Document**.
 
@@ -501,7 +371,7 @@ This is useful in an FDE demonstration because the customer does not want to edi
 
 ---
 
-## 10. API Endpoints
+## API Endpoints
 
 ### `GET /api/health`
 
