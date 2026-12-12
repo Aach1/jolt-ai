@@ -5,8 +5,8 @@ An end-to-end agentic project that turns a notebook-style Agentic RAG workflow i
 ---
 
 ### Problem
-The internal IT team of a firm maintains several documents such as VPN instructions, password rules, software installation rules, laptop troubleshooting guides, etc.
-Due to the sheer amount of knowledge, employees may create support tickets that seem redundant. This could be because of one or more of the following:
+The internal IT team of a firm maintains a knowledge base (KB) which consists of several documents such as VPN instructions, password rules, software installation rules, laptop troubleshooting guides, etc.
+Due to the sheer amount of information, employees may create support tickets that seem redundant or overlapping. This could be because of one or more of the following:
 
 - They do not know where the correct document is.
 - Traditional keyword search returns too many results.
@@ -118,7 +118,7 @@ The system has control over what to do next based on its current state.
 
 ## Setup
 
-### Step 1 — Create virtual environment
+### Step 1 - Create virtual environment
 
 ```bash
 python -m venv venv
@@ -136,13 +136,13 @@ macOS/Linux:
 source venv/bin/activate
 ```
 
-### Step 2 — Install dependencies
+### Step 2 - Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 3 — Configure environment
+### Step 3 - Configure environment
 
 Create a `.env` file in the project root directory with the following variables:
 
@@ -194,7 +194,7 @@ APP_ENV=development
 - Use environment variables instead of hardcoding secrets.
 - Restrict API key access to only the services that need them.
 
-### Step 4 — Load sample company knowledge
+### Step 4 - Load sample company knowledge
 
 ```bash
 python ingest_sample_kb.py
@@ -214,7 +214,7 @@ HuggingFace Embeddings
 Pinecone Vector Database
 ```
 
-### Step 5 — Run the application
+### Step 5 - Run the application
 
 ```bash
 python run.py
@@ -234,111 +234,12 @@ http://127.0.0.1:8000/docs
 
 ---
 
-## Demo Scenarios
 
-### Demo A — Private KB Success
+## What makes it end-to-end
 
-Ask:
+### Add Company Document
 
-> **How do I connect to the company VPN from home?**
-
-Expected path:
-
-```text
-Router → KB
-Private KB Retrieval
-KB Grade → GOOD
-Generate from Private KB
-```
-
-Teaching point:
-
-> Trusted internal company knowledge is preferred. No public web call is necessary.
-
----
-
-### Demo B — Company Policy Question
-
-Ask:
-
-> **Can IT support ask me to share my MFA code?**
-
-The internal handbook says employees must never share passwords or MFA codes with support personnel.
-
-Expected path:
-
-```text
-Router → KB
-Private KB Retrieval
-KB Grade → GOOD
-Private KB Answer
-```
-
-Teaching point:
-
-> RAG allows the model to answer using company-specific information it was never trained on.
-
----
-
-### Demo C — External / Current Information
-
-Ask:
-
-> **What is the latest Microsoft Teams outage guidance?**
-
-Expected path when internal documents do not answer it:
-
-```text
-Router → KB
-Private KB Retrieval
-KB Grade → WEAK
-Tavily Search
-Web Grade → GOOD
-Web Answer
-```
-
-Teaching point:
-
-> Agentic RAG can choose another information source rather than blindly answering from irrelevant vectors.
-
----
-
-### Demo D — Query Rewrite
-
-Ask a deliberately vague question such as:
-
-> **My work communication app is acting strange after the new update. What should I do?**
-
-If both KB and first external retrieval are weak, the workflow can rewrite the query and retry.
-
-Teaching point:
-
-> Retrieval failure does not immediately mean failure. An agent can improve the search query and try again while using a retry guard to avoid loops.
-
----
-
-### Demo E — Direct Conversation
-
-Ask:
-
-> **Hello!**
-
-Expected path:
-
-```text
-Router → DIRECT
-Direct Answer
-```
-
-Teaching point:
-
-> Not every message should trigger expensive vector search or web search.
-
----
-
-## Document Upload Demo
-
-The sidebar contains **Add Company Document**.
+The sidebar contains **Add Company Document**, which prevents the need to edit Python every time a new policy is published.
 
 Use the `ADMIN_API_KEY` from `.env`.
 
@@ -366,10 +267,61 @@ Pinecone Indexing
   ↓
 Immediately Available for Retrieval
 ```
+---
+### Private KB Success
 
-This is useful in an FDE demonstration because the customer does not want to edit Python every time a new policy is published.
+Ask:
+
+**"How do I connect to the company VPN from home?"**
+
+Expected path:
+
+```text
+Router → KB
+Private KB Retrieval
+KB Grade → GOOD
+Generate from Private KB
+```
+
+Trusted internal company knowledge is preferred. No public web call is necessary.
 
 ---
+
+
+### External / Current Information Handling
+
+Ask:
+
+**"latest Microsoft Teams outage guidance"**
+
+Expected path when internal documents do not answer it:
+
+```text
+Router → KB
+Private KB Retrieval
+KB Grade → WEAK
+Tavily Search
+Web Grade → GOOD
+Web Answer
+```
+
+
+Agentic RAG can choose another information source rather than blindly answering from irrelevant vectors.
+
+---
+
+### Query Rewrite
+
+Ask a deliberately vague question such as:
+
+**"My work communication app is acting strange after the new update. What should I do?"**
+
+If both KB and first external retrieval are weak, the workflow can rewrite the query and retry.
+
+Retrieval failure does not immediately mean failure. An agent can improve the search query and try again while using a retry guard to avoid loops.
+
+---
+
 
 ## API Endpoints
 
