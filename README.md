@@ -1,6 +1,6 @@
 # JoltAI - An Agentic Enterprise IT Support System
 
-An end-to-end agentic project that turns a notebook-style Agentic RAG workflow into a deployable internal product using **LangGraph, FastAPI, Pinecone, Groq, Tavily, HTML, CSS, and JavaScript**.
+An end-to-end agentic IT support copilot using a RAG pipeline - that searches trusted internal KBs first, retries with rewritten queries, and escalates to the public web only on weak evidence (with explicit source warnings to prevent hallucination) using **LangGraph, FastAPI, Pinecone, Groq, Tavily, HTML, CSS, and JavaScript**.
 
 ---
 
